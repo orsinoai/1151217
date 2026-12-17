@@ -1,1 +1,397 @@
-hello world
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>聖誕祝福卡</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --cream: #fff8df;
+      --red: #bb1d2e;
+      --deep-red: #781421;
+      --green: #174c3c;
+      --gold: #eacb78;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255,255,255,.12), transparent 28rem),
+        linear-gradient(145deg, #071c20 0%, #10352f 55%, #091719 100%);
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -30px;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: rgba(255,255,255,.85);
+      box-shadow: 0 0 8px rgba(255,255,255,.7);
+      animation: fall var(--duration) linear var(--delay) infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translate3d(var(--drift), 110vh, 0); }
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+      perspective: 1400px;
+    }
+
+    .card-wrap {
+      position: relative;
+      width: min(380px, 84vw);
+      aspect-ratio: 3 / 4.2;
+      transform-style: preserve-3d;
+      transition: transform .18s ease-out;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform .85s cubic-bezier(.2,.75,.2,1);
+    }
+
+    .card.is-flipped { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.55);
+      border-radius: 28px;
+      backface-visibility: hidden;
+      box-shadow:
+        0 35px 70px rgba(0,0,0,.48),
+        inset 0 0 0 8px rgba(255,255,255,.08);
+    }
+
+    .front {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(255,255,255,.22) 0 2px, transparent 3px),
+        linear-gradient(155deg, #cf3040 0%, var(--deep-red) 58%, #4e1018 100%);
+    }
+
+    .back {
+      transform: rotateY(180deg);
+      display: grid;
+      place-items: center;
+      padding: 42px;
+      text-align: center;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 12px, transparent 12px 24px),
+        linear-gradient(145deg, #174c3c, #0c3128);
+    }
+
+    .front::before,
+    .back::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(234,203,120,.65);
+      border-radius: 20px;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: relative;
+      min-height: 0;
+    }
+
+    .moon {
+      position: absolute;
+      top: 55px;
+      right: 52px;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #fff4c7;
+      box-shadow: 0 0 35px rgba(255,241,190,.55);
+    }
+
+    .moon::after {
+      content: "";
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      left: 24px;
+      top: -10px;
+      border-radius: 50%;
+      background: #a91f31;
+    }
+
+    .star {
+      position: absolute;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(234,203,120,.8);
+      animation: twinkle 2s ease-in-out infinite alternate;
+    }
+
+    .star.one { top: 38px; left: 54px; font-size: 18px; }
+    .star.two { top: 122px; left: 38px; font-size: 12px; animation-delay: -.8s; }
+    .star.three { top: 78px; left: 132px; font-size: 10px; animation-delay: -1.2s; }
+
+    @keyframes twinkle { to { opacity: .35; transform: scale(.7) rotate(20deg); } }
+
+    .tree {
+      position: absolute;
+      left: 50%;
+      bottom: -12px;
+      width: 230px;
+      height: 310px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 20px 14px rgba(0,0,0,.25));
+    }
+
+    .tree-section {
+      position: absolute;
+      left: 50%;
+      width: var(--w);
+      height: var(--h);
+      transform: translateX(-50%);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background:
+        repeating-linear-gradient(160deg, transparent 0 22px, rgba(255,255,255,.06) 23px 25px),
+        linear-gradient(100deg, #153e31, #28755a 48%, #12382d);
+    }
+
+    .tree-section:nth-child(1) { --w: 110px; --h: 130px; top: 35px; }
+    .tree-section:nth-child(2) { --w: 150px; --h: 150px; top: 105px; }
+    .tree-section:nth-child(3) { --w: 190px; --h: 165px; top: 175px; }
+
+    .tree-trunk {
+      position: absolute;
+      width: 35px;
+      height: 55px;
+      left: 50%;
+      bottom: -15px;
+      transform: translateX(-50%);
+      background: #4a2b22;
+    }
+
+    .tree-top {
+      position: absolute;
+      z-index: 3;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--gold);
+      font-size: 46px;
+      text-shadow: 0 0 16px rgba(234,203,120,.8);
+    }
+
+    .garland {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      width: 210px;
+      height: 8px;
+      border-bottom: 3px solid #ebd28a;
+      border-radius: 50%;
+      transform: translateX(-50%);
+    }
+
+    .garland.g1 { top: 155px; }
+    .garland.g2 { top: 225px; width: 170px; }
+
+    .bauble {
+      position: absolute;
+      z-index: 5;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #e9c76f;
+      box-shadow: 0 0 8px #e9c76f;
+    }
+
+    .b1 { top: 128px; left: 86px; }
+    .b2 { top: 187px; right: 75px; background: #d84a56; box-shadow: 0 0 8px #d84a56; }
+    .b3 { top: 248px; left: 62px; background: #d84a56; box-shadow: 0 0 8px #d84a56; }
+    .b4 { top: 270px; right: 54px; }
+
+    .snow-ground {
+      position: absolute;
+      z-index: 6;
+      left: -10%;
+      bottom: -55px;
+      width: 120%;
+      height: 100px;
+      border-radius: 50%;
+      background: #f7fbf8;
+      box-shadow: 0 -8px 20px rgba(255,255,255,.2);
+    }
+
+    .copy {
+      position: relative;
+      z-index: 8;
+      padding: 25px 24px 31px;
+      text-align: center;
+      background: linear-gradient(transparent, rgba(64,10,18,.9));
+    }
+
+    .copy h1 {
+      margin: 0 0 6px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 42px;
+      line-height: 1;
+      color: #fff6dc;
+      letter-spacing: 2px;
+      text-shadow: 0 3px 14px rgba(0,0,0,.35);
+    }
+
+    .copy p {
+      margin: 0;
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 5px;
+    }
+
+    .back h2 {
+      margin: 0 0 18px;
+      font-family: Georgia, serif;
+      color: var(--gold);
+      font-size: 36px;
+    }
+
+    .back p {
+      margin: 0;
+      line-height: 2;
+      letter-spacing: 2px;
+    }
+
+    .back .seal {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin: 28px auto 0;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 28px;
+    }
+
+    .hint {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      margin: 0;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    @media (max-height: 680px) {
+      .card-wrap { width: min(315px, 78vw); }
+      .copy h1 { font-size: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flake, .star { animation: none; }
+      .card-wrap, .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow" aria-hidden="true" id="snow"></div>
+
+  <main class="page">
+    <div class="card-wrap" id="cardWrap">
+      <article class="card" id="card" aria-label="聖誕祝福卡，可點擊翻面">
+        <section class="face front">
+          <div class="scene">
+            <div class="moon"></div>
+            <span class="star one">✦</span>
+            <span class="star two">✦</span>
+            <span class="star three">✦</span>
+            <div class="tree">
+              <div class="tree-section"></div>
+              <div class="tree-section"></div>
+              <div class="tree-section"></div>
+              <div class="tree-trunk"></div>
+              <div class="tree-top">★</div>
+              <div class="garland g1"></div>
+              <div class="garland g2"></div>
+              <span class="bauble b1"></span>
+              <span class="bauble b2"></span>
+              <span class="bauble b3"></span>
+              <span class="bauble b4"></span>
+            </div>
+            <div class="snow-ground"></div>
+          </div>
+          <div class="copy">
+            <h1>Merry<br>Christmas</h1>
+            <p>聖 誕 快 樂</p>
+          </div>
+        </section>
+
+        <section class="face back">
+          <div>
+            <h2>Season's Greetings</h2>
+            <p>願這個冬日<br>帶給你溫暖與光亮<br>願每一個新願望都被實現</p>
+            <div class="seal">❄</div>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <p class="hint">移動滑鼠／傾斜視角 · 點擊卡片翻面</p>
+
+  <script>
+    const snow = document.getElementById("snow");
+    for (let i = 0; i < 55; i++) {
+      const flake = document.createElement("i");
+      flake.className = "flake";
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.setProperty("--size", `${2 + Math.random() * 5}px`);
+      flake.style.setProperty("--duration", `${7 + Math.random() * 9}s`);
+      flake.style.setProperty("--delay", `${-Math.random() * 16}s`);
+      flake.style.setProperty("--drift", `${-60 + Math.random() * 120}px`);
+      snow.appendChild(flake);
+    }
+
+    const wrap = document.getElementById("cardWrap");
+    const card = document.getElementById("card");
+
+    document.querySelector(".page").addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      const rect = wrap.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      wrap.style.transform = `rotateX(${y * -12}deg) rotateY(${x * 14}deg)`;
+    });
+
+    document.querySelector(".page").addEventListener("pointerleave", () => {
+      wrap.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+
+    card.addEventListener("click", () => card.classList.toggle("is-flipped"));
+  </script>
+</body>
+</html>
